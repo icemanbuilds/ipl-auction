@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #F4EFE6;
+  --surface: #FFFDF8;
+  --surface-raised: #EDE6D8;
+  --surface-hover: #F8F3EA;
+  --border: #DDD3C1;
+  --border-hover: #BFB29A;
+  --text-primary: #1C1A16;
+  --text-secondary: #575044;
+  --text-muted: #7C7364;
+  --text-subtle: #918774;
+  --accent: #1E3A5F;
+  --accent-ink: #FFFDF8;
+  --good: #2D6A3E;
+  --warn: #9A6210;
+  --bad: #A2392A;
+  --head: "Sentient", Georgia, "Times New Roman", serif;
+  --body: "Hedvig Letters Serif", Georgia, "Times New Roman", serif;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--body);
+  --font-serif: var(--body);
+  --font-head: var(--head);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: anywhere;
+  }
+  h1, h2, h3, h4 { font-family: var(--head); font-weight: 500; letter-spacing: -0.01em; line-height: 1.15; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  input, select { font-size: 16px; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+}
+
+@layer utilities {
+  .focus-ring:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .pb-nav { padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem); }
+  .pb-nav-admin { padding-bottom: calc(env(safe-area-inset-bottom) + 12rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
