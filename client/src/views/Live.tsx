@@ -107,7 +107,7 @@ function AuctioneerPanel({ teamId, setTeamId, price, setPrice }: { teamId: strin
                       className={cn('focus-ring min-h-14 rounded-xl border px-3 py-2 text-left transition-colors', on ? 'border-text-primary bg-surface-raised' : 'border-border bg-surface hover:border-border-hover')}
                       style={on ? { boxShadow: `inset 4px 0 0 ${t.color}` } : undefined}>
                       <span className="flex items-center gap-2"><Dot color={t.color} /><span className="truncate text-[15px]">{t.name}</span></span>
-                      <span className="block text-xs text-text-muted num">{fmt(i.left)} left, {i.count} players</span>
+                      <span className="block truncate text-xs text-text-muted num">{fmt(i.left)} left, {i.count} players</span>
                     </button>
                   );
                 })}
@@ -204,8 +204,12 @@ export default function Live() {
       {showBar && (
         <div className="fixed inset-x-0 z-30 px-3" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 5.25rem)' }}>
           <div className="mx-auto grid max-w-md grid-cols-[1fr_auto] gap-2 rounded-2xl border border-border bg-surface/95 p-2 shadow-[0_10px_30px_rgba(40,30,10,0.16)] backdrop-blur-md">
-            <PressButton variant="good" size="lg" onClick={sell} className="min-w-0">
-              <span className="truncate">{selTeam ? `Sold to ${selTeam.name}${parseFloat(price) > 0 ? ' for ' + fmt(parseFloat(price)) : ''}` : 'Sold'}</span>
+            <PressButton variant="good" size="lg" onClick={sell} className="min-w-0 overflow-hidden"
+              aria-label={selTeam ? `Sold to ${selTeam.name}${parseFloat(price) > 0 ? ' for ' + fmt(parseFloat(price)) : ''}` : 'Sold'}>
+              <span className="flex min-w-0 flex-col items-center leading-tight">
+                <span>{parseFloat(price) > 0 ? `Sold for ${fmt(parseFloat(price))}` : 'Sold'}</span>
+                {selTeam && <span className="max-w-full truncate text-xs opacity-85">to {selTeam.name}</span>}
+              </span>
             </PressButton>
             <PressButton variant="bad" size="lg" onClick={unsold}>Unsold</PressButton>
           </div>
@@ -215,5 +219,5 @@ export default function Live() {
   );
 }
 function Stat({ label, v, text }: { label: string; v?: number; text?: string }) {
-  return <div className="rounded-xl bg-surface-hover px-2 py-2.5"><div className="font-head text-xl num">{text ?? v}</div><div className="text-xs text-text-muted">{label}</div></div>;
+  return <div className="rounded-xl bg-surface-hover px-2 py-2.5"><div className="truncate font-head text-xl num">{text ?? v}</div><div className="text-xs text-text-muted">{label}</div></div>;
 }

@@ -72,13 +72,14 @@ export default function Season() {
         <Card className="px-0 pb-2 sm:px-0">
           <H3 className="mb-2 px-4 sm:px-5">Points table</H3>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left text-[15px] num">
-              <thead className="text-xs text-text-muted"><tr>{['Team', 'P', 'W', 'L', 'Win %', 'NRR', 'Avg'].map(h => <th key={h} className="px-3 py-2 font-normal first:pl-4 sm:first:pl-5">{h}</th>)}</tr></thead>
+            <table className="w-full table-fixed text-left text-[15px] num">
+              <colgroup><col /><col className="hidden w-14 sm:table-column" /><col className="w-11 sm:w-14" /><col className="w-11 sm:w-14" /><col className="w-14 sm:w-16" /><col className="w-[4.25rem] sm:w-20" /><col className="hidden w-14 sm:table-column" /></colgroup>
+              <thead className="text-xs text-text-muted"><tr>{['Team', 'P', 'W', 'L', 'Win %', 'NRR', 'Avg'].map((h, k) => <th key={h} className={cn('px-1.5 py-2 font-normal first:pl-4 sm:px-3 sm:first:pl-5', (k === 1 || k === 6) && 'hidden sm:table-cell', k === 5 && 'pr-4 sm:pr-3')}>{h}</th>)}</tr></thead>
               <tbody>{sim.table.map((r, i) => (
                 <tr key={r.teamId} className={cn('border-t border-border/70', i === 0 && 'bg-surface-hover')}>
-                  <td className="px-3 py-2.5 pl-4 sm:pl-5"><span className="flex items-center gap-2"><span className="w-4 text-text-muted">{i + 1}</span><Dot color={tc(r.teamId)} /><span className="truncate">{tn(r.teamId)}</span></span></td>
-                  <td className="px-3">{r.played}</td><td className="px-3">{r.won}</td><td className="px-3">{r.lost}</td><td className="px-3">{r.winPct}</td>
-                  <td className="px-3">{r.nrr > 0 ? '+' : ''}{r.nrr.toFixed(3)}</td><td className="px-3">{r.avgScore}</td>
+                  <td className="py-2.5 pl-4 pr-1.5 sm:pl-5 sm:pr-3"><span className="flex min-w-0 items-center gap-2"><span className="w-4 shrink-0 text-text-muted">{i + 1}</span><Dot color={tc(r.teamId)} /><span className="truncate">{tn(r.teamId)}</span></span></td>
+                  <td className="hidden px-3 sm:table-cell">{r.played}</td><td className="px-1.5 sm:px-3">{r.won}</td><td className="px-1.5 sm:px-3">{r.lost}</td><td className="px-1.5 sm:px-3">{r.winPct}</td>
+                  <td className="px-1.5 pr-4 sm:px-3">{r.nrr > 0 ? '+' : ''}{r.nrr.toFixed(2)}</td><td className="hidden px-3 sm:table-cell">{r.avgScore}</td>
                 </tr>))}</tbody>
             </table>
           </div>
@@ -86,10 +87,10 @@ export default function Season() {
         <Card className="px-0 sm:px-0">
           <div className="px-4 sm:px-5"><H3>Head to head</H3><p className="text-sm text-text-muted">Wins for the team on the left against the team on top, out of {sim.gamesPerPair}.</p></div>
           <div className="mt-2 overflow-x-auto">
-            <table className="text-center text-sm num">
+            <table className="w-full text-center text-sm num">
               <thead><tr><th className="sticky left-0 bg-surface" />{ids.map(id => <th key={id} className="px-2 py-2" title={tn(id)}><Dot color={tc(id)} /></th>)}</tr></thead>
               <tbody>{ids.map(a => <tr key={a} className="border-t border-border/70">
-                <td className="sticky left-0 max-w-[9rem] truncate bg-surface py-2 pl-4 pr-2 text-left sm:pl-5"><span className="inline-flex items-center gap-2"><Dot color={tc(a)} />{tn(a)}</span></td>
+                <td className="sticky left-0 max-w-[10rem] bg-surface py-2 pl-4 pr-2 text-left sm:pl-5"><span className="flex min-w-0 items-center gap-2"><Dot color={tc(a)} /><span className="truncate">{tn(a)}</span></span></td>
                 {ids.map(b => <td key={b} className="px-2.5">{a === b ? <span className="text-text-subtle">.</span> : sim.h2h[a]?.[b] ?? 0}</td>)}
               </tr>)}</tbody>
             </table>

@@ -152,7 +152,7 @@ export const PillNavigation: React.FC<PillNavigationProps> = ({
               whileTap={reducedMotion ? undefined : { scale: 0.96 }}
               onClick={() => selectMain(item.id)}
               className={cn(
-                'focus-ring relative flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full px-2 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
+                'focus-ring relative flex min-h-11 flex-auto items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
                 active ? 'text-accent-ink font-semibold' : 'text-text-secondary hover:text-text-primary'
               )}
             >

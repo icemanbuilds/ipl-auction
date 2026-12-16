@@ -69,3 +69,6 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Grid items may shrink below their content, so long names never push the page wider than the phone. */
+:where(.grid) > * { min-width: 0; }

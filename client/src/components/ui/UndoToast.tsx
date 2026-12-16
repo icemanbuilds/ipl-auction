@@ -55,7 +55,7 @@ export interface UndoToastProps {
 export const UndoToast: React.FC<UndoToastProps> = ({
   open = true,
   title = 'Project archived',
-  description = 'Changes will be permanent in a few seconds',
+  description,
   undoLabel = 'Undo',
   restoredMessage = 'Restored successfully',
   duration = 5000,
