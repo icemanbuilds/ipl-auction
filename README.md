@@ -23,3 +23,10 @@ Settings: `PORT`, `HOST`, `DATA_DIR`, `ALLOWED_ORIGINS` (comma separated, defaul
 ## Player ratings
 
 The 249 players come from the IPL 2026 squads after the mini auction. Batting and bowling ratings are estimates of each player's T20 standing, made for this game. They are not official. The auctioneer can change them in the room.
+
+## Going live on Instabox
+
+Run `bash deploy/instabox.sh` on Instabox. It installs the server's packages, starts the server on port 8787,
+opens a public address through Tailscale Funnel (or a Cloudflare quick tunnel if Tailscale isn't set up),
+writes that address into `docs/server.json` and pushes. Run it again after a reboot.
+The GitHub Pages site serves the `docs` folder of `main`.
