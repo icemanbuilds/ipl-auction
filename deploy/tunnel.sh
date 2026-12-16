@@ -4,15 +4,16 @@
 # ipl-auction-tunnel systemd service.
 set -uo pipefail
 REPO_DIR="${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
-PORT="${PORT:-8787}"
+PORT="${PORT:-8788}"
 LOG="$REPO_DIR/server/data/tunnel.log"
 mkdir -p "$(dirname "$LOG")"
 : > "$LOG"
 cloudflared tunnel --no-autoupdate --url "http://localhost:$PORT" >> "$LOG" 2>&1 &
 CF=$!
-trap 'kill $CF 2>/dev/null' EXIT TERM
+trap 'kill $CF 2>/dev/null' EXIT
+trap 'exit 0' TERM
 HOST=""
-for i in $(seq 1 90); do
+for i in $(seq 1 180); do
   HOST=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$LOG" | head -1 || true)
   [ -n "$HOST" ] && break; sleep 1
 done
@@ -31,6 +32,6 @@ if [ -n "$HOST" ]; then
   fi
   echo "Live at $NEW"
 else
-  echo "No tunnel address after 90 s"
+  echo "No tunnel address after 180 s, restarting"; exit 1
 fi
 wait $CF

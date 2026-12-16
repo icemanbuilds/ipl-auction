@@ -30,3 +30,10 @@ Run `bash deploy/instabox.sh` on Instabox. It installs the server's packages, st
 opens a public address through Tailscale Funnel (or a Cloudflare quick tunnel if Tailscale isn't set up),
 writes that address into `docs/server.json` and pushes. Run it again after a reboot.
 The GitHub Pages site serves the `docs` folder of `main`.
+
+### Current setup (box-21102f)
+
+The server runs as the systemd service `ipl-auction` on port 8788, because 8787 is taken on this machine.
+The `ipl-auction-tunnel` service runs `deploy/tunnel.sh`. It opens a Cloudflare quick tunnel and pushes
+the new address into `docs/server.json` each time the tunnel restarts. Both start at boot, so there's no
+need to run `deploy/instabox.sh` here.
