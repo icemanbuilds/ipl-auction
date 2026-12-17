@@ -4,7 +4,7 @@ import { Share2 } from 'lucide-react';
 import { useRoom, type ReqError } from '@/lib/net';
 import { keys } from '@/lib/store';
 import { RoomProvider, type RoomApi, type ToastMsg } from '@/lib/room';
-import { roomLink, readableInk } from '@/lib/derive';
+import { isFive, roomLink, readableInk } from '@/lib/derive';
 import { PillNavigation } from '@/components/ui/PillNavigation';
 import { UndoToast } from '@/components/ui/UndoToast';
 import { Notice } from '@/components/kit';
@@ -15,6 +15,7 @@ import Live from '@/views/Live';
 import Players from '@/views/Players';
 import Squads from '@/views/Squads';
 import Rotation from '@/views/Rotation';
+import Lineups from '@/views/Lineups';
 import Season from '@/views/Season';
 import Log from '@/views/Log';
 import Setup from '@/views/Setup';
@@ -98,19 +99,20 @@ export default function App() {
   const main = needsJoin ? 'join' : tab;
   const views: Record<string, React.ReactNode> = {
     join: <Join onWatch={() => setWatch(true)} />,
-    live: <Live />, players: <Players />, squads: <Squads />, rotation: <Rotation />, season: <Season />, log: <Log />,
+    live: <Live />, players: <Players />, squads: <Squads />, rotation: <Rotation />, lineups: <Lineups />, season: <Season />, log: <Log />,
     setup: who.admin ? <Setup /> : <Live />,
   };
-  const more = ['players', 'log', 'setup'];
+  const more = ['players', 'rotation', 'log', 'setup'];
   const navItems = [
-    { id: 'live', label: 'Live' }, { id: 'squads', label: 'Squads' }, { id: 'rotation', label: 'Rotation' }, { id: 'season', label: 'Season' },
-    { id: 'more', label: 'More', children: [{ id: 'players', label: 'Players' }, { id: 'log', label: 'Log' }, ...(who.admin ? [{ id: 'setup', label: 'Setup' }] : [])] },
+    { id: 'live', label: 'Live' }, { id: 'squads', label: 'Squads' }, { id: 'lineups', label: 'Sides' }, { id: 'season', label: 'Season' },
+    { id: 'more', label: 'More', children: [{ id: 'players', label: 'Players' }, { id: 'rotation', label: isFive(st) ? 'Round 2' : 'Rotation' }, { id: 'log', label: 'Log' }, ...(who.admin ? [{ id: 'setup', label: 'Setup' }] : [])] },
   ];
   const adminBar = who.admin && tab === 'live' && !!st.current;
 
   return (
     <RoomProvider value={api}>
       <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md pt-[env(safe-area-inset-top)]">
+        <div className="rainbow h-1" aria-hidden />
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
           <span title={conn === 'on' ? 'Live' : 'Reconnecting'} className={cn('size-2.5 shrink-0 rounded-full', conn === 'on' ? 'bg-good' : conn === 'off' ? 'bg-bad' : 'bg-warn')} />
           <h1 className="min-w-0 flex-1 truncate font-head text-lg">{st.name}</h1>

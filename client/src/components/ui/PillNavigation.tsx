@@ -135,7 +135,7 @@ export const PillNavigation: React.FC<PillNavigationProps> = ({
       {/* 1. Main Segmented Control Bar */}
       <div
         role="tablist"
-        className="flex w-full items-center rounded-full border border-border bg-surface/95 backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(40,30,10,0.14)]"
+        className="flex w-full items-center rounded-full border border-border bg-surface/95 backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(20,24,40,0.14)]"
       >
         {items.map((item) => {
           const active = item.id === activeId;
@@ -160,7 +160,7 @@ export const PillNavigation: React.FC<PillNavigationProps> = ({
                 <motion.span
                   layoutId="easyui-pill-main-indicator"
                   transition={motionTransitions.springMorph}
-                  className="absolute inset-0 rounded-full bg-accent shadow-[0_2px_8px_rgba(40,30,10,0.12)]"
+                  className="absolute inset-0 rounded-full bg-accent shadow-[0_2px_8px_rgba(20,24,40,0.12)]"
                 />
               )}
               {active && reducedMotion && (
@@ -195,7 +195,7 @@ export const PillNavigation: React.FC<PillNavigationProps> = ({
             transition={motionTransitions.springGentle}
             role="menu"
             aria-label={`${activeItem.label} submenu`}
-            className="inline-flex items-center gap-1 rounded-full border border-border bg-surface/95 backdrop-blur-md p-1 shadow-[0_8px_20px_rgba(40,30,10,0.12)]"
+            className="inline-flex items-center gap-1 rounded-full border border-border bg-surface/95 backdrop-blur-md p-1 shadow-[0_8px_20px_rgba(20,24,40,0.12)]"
           >
             {(activeItem.children || []).map((subItem) => {
               const isSubActive = subItem.id === activeSubId;

@@ -6,7 +6,8 @@ import { Badge, Card, Field, H2, Input, LinkBtn, Notice } from '@/components/kit
 import { ColorPicker, TeamForm } from './Join';
 import { useR } from '@/lib/room';
 import { keys } from '@/lib/store';
-import { ROLE_ORDER, ROLE_PLURAL, fmt, latestSales, roomLink, teamInfo } from '@/lib/derive';
+import { ROLE, ROLE_ORDER, ROLE_PLURAL, ROLE_TONE, fmt, isFive, latestSales, maxBid, roomLink, statusOf, teamInfo } from '@/lib/derive';
+import { headline } from '@/components/PlayerCard';
 import type { Team } from '@/lib/types';
 
 function copyPrivate(url: string, toast: ReturnType<typeof useR>['toast']) {
@@ -79,13 +80,14 @@ export default function Squads() {
                 </div>
               </div>
               <div className="mt-3 h-1.5 rounded-full bg-border"><div className="h-1.5 rounded-full" style={{ width: pct + '%', background: t.color }} /></div>
-              <p className="mt-2 text-sm num">{i.count}/{st.settings.maxSquad} players, {i.os}/{st.settings.maxOverseas} overseas{short && <span className="text-warn">. Needs {st.settings.minSquad - i.count} more for the minimum</span>}</p>
+              <p className="mt-2 text-sm num">{i.count}/{st.settings.maxSquad} players{isFive(st) ? '' : `, ${i.os}/${st.settings.maxOverseas} overseas`}{short && <span className="text-warn">. Needs {st.settings.minSquad - i.count} more{isFive(st) ? ' or the team forfeits' : ' for the minimum'}</span>}</p>
+              {(() => { const m = maxBid(st, i); return <p className={'text-sm num ' + (m.value == null ? 'text-bad' : 'text-text-secondary')}>{m.value == null ? m.label : 'Max bid ' + m.label}</p>; })()}
               <div className="mt-3">
                 {ROLE_ORDER.map(r => {
                   const xs = i.players.filter(x => x.p.role === r);
                   if (!xs.length) return null;
                   return <div key={r} className="mt-2">
-                    <p className="text-xs tracking-wide text-text-muted">{ROLE_PLURAL[r]}</p>
+                    <p className="text-xs tracking-wide" style={{ color: ROLE_TONE[r] }}>{ROLE_PLURAL[r]}</p>
                     {xs.map(x => <div key={x.s.id} className="flex min-h-9 items-center gap-2 border-b border-border/60 py-1 last:border-0">
                       <span className="min-w-0 flex-1 truncate">{x.p.name}</span>{x.p.overseas && <Badge tone="os">OS</Badge>}<span className="text-sm text-text-secondary num">{fmt(x.s.price)}</span></div>)}
                   </div>;
@@ -97,8 +99,34 @@ export default function Squads() {
           );
         })}
       </div>
+      <StillToCome />
       {isAdmin && <div><LinkBtn onClick={() => { const k = keys.get(st.code); if (k.adminToken) copyPrivate(roomLink(st.code) + '#a=' + k.adminToken, toast); }}>Copy a link to run the auction from another device</LinkBtn></div>}
       <TeamSheet team={edit} onClose={() => setEdit(null)} />
     </div>
+  );
+}
+
+function StillToCome() {
+  const { st } = useR();
+  const latest = latestSales(st);
+  const left = st.players.filter(p => { const s = statusOf(st, p.id, latest).status; return s === 'available' || s === 'rotation'; });
+  const unsold = st.players.filter(p => statusOf(st, p.id, latest).status === 'unsold');
+  if (!left.length && !unsold.length) return null;
+  return (
+    <Card>
+      <H2>Still to come</H2>
+      <p className="mt-1 text-sm text-text-secondary">{left.length ? `${left.length} player${left.length === 1 ? '' : 's'} not yet up.` : 'Every player has been up once.'}{unsold.length ? ` ${unsold.length} went unsold.` : ''}</p>
+      <div className="mt-3 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+        {left.map(p => {
+          const h = headline(p);
+          return <div key={p.id} className="flex min-h-10 items-center gap-2 border-b border-border/60 py-1.5">
+            <span className="size-2 shrink-0 rounded-full" style={{ background: ROLE_TONE[p.role] }} />
+            <span className="min-w-0 flex-1 truncate">{p.name}</span>
+            <span className="shrink-0 text-xs text-text-muted num">{h.length ? h.map(x => `${x.v} ${x.l}`).join(', ') : ROLE[p.role]}</span>
+          </div>;
+        })}
+      </div>
+      {!!unsold.length && <p className="mt-3 text-sm text-text-muted">Unsold: {unsold.map(p => p.name).join(', ')}</p>}
+    </Card>
   );
 }

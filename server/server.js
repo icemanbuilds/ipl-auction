@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
-const { simulate } = require('./sim');
+const { simulate, suggestXI, balance, FORMATS } = require('./sim');
 
 const PORT = +process.env.PORT || 8787;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -12,6 +12,12 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://icemanbuilds.github.io,http://localhost,http://127.0.0.1')
   .split(',').map(s => s.trim()).filter(Boolean);
 const DEFAULT_PLAYERS = JSON.parse(fs.readFileSync(path.join(__dirname, 'players.json'), 'utf8'));
+const POOL5 = JSON.parse(fs.readFileSync(path.join(__dirname, 'pool5.json'), 'utf8'));
+// The full list borrows bowling type and 2026 numbers from the 30-player pool where names match.
+for (const p of DEFAULT_PLAYERS) {
+  const q = POOL5.find(x => x.name === p.name);
+  if (q) { p.bt = q.bt; if (q.stats2026) p.stats2026 = q.stats2026; }
+}
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -57,15 +63,23 @@ function saveRoom(room) {
 }
 
 // ---------- derived state ----------
+function fmtOf(room) { return room.settings.format === 'five' ? 'five' : 'eleven'; }
 function publicState(room) {
   const { adminHash, ...rest } = room;
-  return { ...rest, teams: room.teams.map(({ tokenHash, ...t }) => t) };
+  const hide = room.settings.hideRatings && !room.sim;
+  const players = hide ? room.players.map(({ bat, bowl, ...p }) => p) : room.players;
+  const suggested = {};
+  for (const t of room.teams) {
+    const squad = squadOf(room, t.id);
+    if (squad.length) suggested[t.id] = suggestXI(squad, fmtOf(room)).map(p => p.id);
+  }
+  return { ...rest, players, suggested, teams: room.teams.map(({ tokenHash, ...t }) => t) };
 }
 function playerStatus(room, pid) {
   const recs = room.sales.filter(s => s.playerId === pid);
   const last = recs[recs.length - 1];
   if (last && last.teamId) return { status: 'sold', sale: last };
-  const picked = room.rotation.released && Object.values(room.rotation.picks).some(a => a.includes(pid));
+  const picked = (room.rotation.released && Object.values(room.rotation.picks).some(a => a.includes(pid))) || !!room.round2;
   if (last && !last.teamId) {
     if (picked && last.round === 'main') return { status: 'rotation', sale: last };
     return { status: 'unsold', sale: last };
@@ -96,24 +110,36 @@ function createRoom(msg) {
   const code = newCode();
   const adminToken = token();
   const s = msg.settings || {};
+  const five = s.format !== 'eleven';
+  const roll = () => crypto.randomInt(9) - 4;   // hidden luck roll, up to 4 either way
+  const players = five
+    ? POOL5.map(p => { const r = roll(); return { ...p, bat: Math.max(1, Math.min(99, p.bat + r)), bowl: Math.max(1, Math.min(99, p.bowl + r)) }; })
+    : DEFAULT_PLAYERS.map(p => ({ ...p }));
   const room = {
     code,
     name: clean(msg.name, 50) || 'IPL Auction',
     auctioneer: clean(msg.auctioneer, 30) || 'Auctioneer',
     createdAt: Date.now(),
     adminHash: sha(adminToken),
-    settings: {
+    settings: five ? {
+      format: 'five', purse: num(s.purse, 1, 1000, 20), maxSquad: num(s.maxSquad, 5, 40, 7), minSquad: num(s.minSquad, 1, 40, 5),
+      maxOverseas: num(s.maxOverseas, 0, 40, 40), picksPerTeam: 2, minBid: 1, bidStep: 1, hideRatings: s.hideRatings !== false,
+    } : {
+      format: 'eleven',
       purse: num(s.purse, 1, 1000, 120),
       maxSquad: num(s.maxSquad, 11, 40, 25),
       minSquad: num(s.minSquad, 1, 40, 18),
       maxOverseas: num(s.maxOverseas, 0, 20, 8),
       picksPerTeam: num(s.picksPerTeam, 1, 5, 2),
+      minBid: 0.2, bidStep: 0.25, hideRatings: s.hideRatings !== false,
     },
     teams: [],
-    players: DEFAULT_PLAYERS.map(p => ({ ...p })),
+    players,
+    round2: false,
     sales: [],
     current: null,
     rotation: { open: false, released: false, picks: {} },
+    selection: { open: false },
     sim: null,
     simSettings: { gamesPerPair: 100, luck: 0.5 },
     version: 1,
@@ -141,7 +167,58 @@ function checkLimits(room, teamId, player, price, ignoreSaleId) {
   return issues;
 }
 
+function squadOf(room, teamId) {
+  return latestSales(room).filter(s => s.teamId === teamId).map(s => room.players.find(p => p.id === s.playerId)).filter(Boolean);
+}
+// Checks a playing side against the squad. The order given is the batting order.
+function checkLineup(room, teamId, l) {
+  const fmt = FORMATS[fmtOf(room)];
+  const squad = squadOf(room, teamId);
+  const inSquad = new Map(squad.map(p => [p.id, p]));
+  const xi = [...new Set((l.xi || []).map(String))];
+  const need = Math.min(fmt.size, squad.length);
+  must(squad.length > 0, 'This team has no players yet');
+  for (const id of xi) must(inSquad.has(id), 'A picked player is not in this squad any more');
+  must(xi.length === need, need === fmt.size ? `Pick exactly ${fmt.size} players` : `Pick all ${need} players in the squad`);
+  const players = xi.map(id => inSquad.get(id));
+  if (fmt.xiOverseas) must(players.filter(p => p.overseas).length <= fmt.xiOverseas, `At most ${fmt.xiOverseas} overseas players can play`);
+  const captain = l.captain && xi.includes(String(l.captain)) ? String(l.captain) : null;
+  return { xi, captain };
+}
+
+// Prices, revealed ratings and the awards from the season.
+function awards(room, sim) {
+  const latest = latestSales(room);
+  const price = new Map(), team = new Map();
+  for (const s of latest) if (s.teamId) { price.set(s.playerId, s.price); team.set(s.playerId, s.teamId); }
+  const stats = new Map(sim.players.map(p => [p.playerId, p]));
+  const P = id => room.players.find(p => p.id === id);
+  const revealed = [];
+  for (const [pid, pr] of price) {
+    const p = P(pid); if (!p) continue;
+    const st = stats.get(pid);
+    revealed.push({ playerId: pid, teamId: team.get(pid), price: pr, bat: p.bat, bowl: p.bowl,
+      played: !!st, runsPm: st ? st.runsPm : 0, wktsPm: st ? st.wktsPm : 0, impact: st ? st.impact : 0,
+      perCr: st && pr > 0 ? Math.round(10 * st.impact / pr) / 10 : 0 });
+  }
+  const played = revealed.filter(r => r.played);
+  const by = (arr, f) => arr.slice().sort((a, b) => f(b) - f(a))[0] || null;
+  const mvp = by(played, r => r.impact);
+  const bestValue = by(played, r => r.perCr);
+  const pricey = played.filter(r => r.price > (room.settings.minBid || 0));
+  const flop = by(pricey.length ? pricey : played, r => -r.perCr);
+  const unsold = room.players.filter(p => !price.has(p.id) && latest.some(s => s.playerId === p.id && !s.teamId));
+  const bu = by(unsold, p => Math.max(p.bat, p.bowl) + 0.3 * Math.min(p.bat, p.bowl));
+  const bench = {};
+  for (const t of room.teams) {
+    const xi = new Set((sim.xi[t.id] || []).filter(Boolean));
+    bench[t.id] = revealed.filter(r => r.teamId === t.id && !xi.has(r.playerId)).map(r => r.playerId);
+  }
+  return { revealed, mvp, bestValue, flop, bestUnsold: bu ? { playerId: bu.id, bat: bu.bat, bowl: bu.bowl } : null, bench };
+}
+
 function act(room, who, m) {
+  room.selection = room.selection || { open: false };
   const admin = who.admin;
   const myTeam = who.teamId;
   const P = id => room.players.find(p => p.id === id);
@@ -151,7 +228,7 @@ function act(room, who, m) {
       must(admin, 'Only the auctioneer can do that');
       if (m.playerId == null) { room.current = null; return; }
       const p = P(m.playerId); must(p, 'Player not found');
-      room.current = { playerId: p.id, since: Date.now() };
+      room.current = { playerId: p.id, since: Date.now(), bid: null };
       return;
     }
     case 'sell': case 'unsold': {
@@ -204,7 +281,7 @@ function act(room, who, m) {
       const role = ['BAT', 'BOWL', 'AR', 'WK'].includes(m.role) ? m.role : 'BAT';
       const defBat = { BAT: 65, WK: 62, AR: 58, BOWL: 15 }[role], defBowl = { BAT: 10, WK: 5, AR: 58, BOWL: 65 }[role];
       room.players.push({ id: uid('x'), name, lastTeam: clean(m.lastTeam, 6) || '', role, overseas: !!m.overseas, wk: role === 'WK' || !!m.wk,
-        bat: num(m.bat, 1, 99, defBat), bowl: num(m.bowl, 1, 99, defBowl), added: true });
+        bat: num(m.bat, 1, 99, defBat), bowl: num(m.bowl, 1, 99, defBowl), bt: m.bt === 'pace' || m.bt === 'spin' ? m.bt : null, added: true });
       return;
     }
     case 'editPlayer': {
@@ -215,6 +292,7 @@ function act(room, who, m) {
       if (m.overseas != null) p.overseas = !!m.overseas;
       if (m.wk != null) p.wk = !!m.wk;
       if (p.role === 'WK') p.wk = true;
+      if (m.bt !== undefined) p.bt = m.bt === 'pace' || m.bt === 'spin' ? m.bt : null;
       if (m.bat != null) p.bat = Math.round(num(m.bat, 1, 99, p.bat));
       if (m.bowl != null) p.bowl = Math.round(num(m.bowl, 1, 99, p.bowl));
       return;
@@ -232,9 +310,11 @@ function act(room, who, m) {
       const s = m.settings || {};
       if (m.name != null) room.name = clean(m.name, 50) || room.name;
       room.settings.purse = num(s.purse, 1, 1000, room.settings.purse);
-      room.settings.maxSquad = num(s.maxSquad, 11, 40, room.settings.maxSquad);
+      const five = fmtOf(room) === 'five';
+      room.settings.maxSquad = num(s.maxSquad, five ? 5 : 11, 40, room.settings.maxSquad);
       room.settings.minSquad = num(s.minSquad, 1, 40, room.settings.minSquad);
-      room.settings.maxOverseas = num(s.maxOverseas, 0, 20, room.settings.maxOverseas);
+      room.settings.maxOverseas = num(s.maxOverseas, 0, 40, room.settings.maxOverseas);
+      if (s.hideRatings != null) room.settings.hideRatings = !!s.hideRatings;
       room.settings.picksPerTeam = num(s.picksPerTeam, 1, 5, room.settings.picksPerTeam);
       return;
     }
@@ -278,24 +358,73 @@ function act(room, who, m) {
       room.rotation.picks[teamId] = ids;
       return;
     }
+    case 'selection': {
+      must(admin, 'Only the auctioneer can do that');
+      room.selection.open = !!m.open;
+      return;
+    }
+    case 'setLineup': {
+      const teamId = admin && m.teamId ? m.teamId : myTeam;
+      const team = room.teams.find(t => t.id === teamId);
+      must(team, 'Join as a team to pick your side');
+      must(admin || room.selection.open, 'Team selection opens when the auctioneer ends the auction');
+      must(admin || !(team.lineup && team.lineup.locked), 'Your side is locked. Ask the auctioneer to unlock it.');
+      if (m.clear) { team.lineup = null; return; }
+      if (m.locked === false && m.xi == null) { must(admin, 'Only the auctioneer can unlock a side'); if (team.lineup) team.lineup.locked = false; return; }
+      const l = checkLineup(room, teamId, m);
+      team.lineup = { ...l, locked: !!m.locked, updatedAt: Date.now() };
+      return;
+    }
+    case 'lockAll': {
+      must(admin, 'Only the auctioneer can do that');
+      for (const t of room.teams) {
+        const squad = squadOf(room, t.id);
+        if (!squad.length) continue;
+        let ok = false;
+        if (t.lineup) { try { checkLineup(room, t.id, t.lineup); ok = true; } catch { ok = false; } }
+        if (!ok) t.lineup = { xi: suggestXI(squad, fmtOf(room)).map(p => p.id), captain: null };
+        t.lineup = { ...t.lineup, locked: true, updatedAt: Date.now() };
+      }
+      return;
+    }
+    case 'round2': {
+      must(admin, 'Only the auctioneer can do that');
+      room.round2 = !!m.open;
+      return;
+    }
+    case 'bid': {
+      must(admin, 'Only the auctioneer can do that');
+      must(room.current, 'Bring up a player first');
+      const team = m.teamId ? room.teams.find(t => t.id === m.teamId) : null;
+      const price = round2(num(m.price, 0, 1000, 0));
+      room.current.bid = team || price ? { teamId: team ? team.id : null, price } : null;
+      return;
+    }
     case 'simSettings': {
       must(admin, 'Only the auctioneer can do that');
-      room.simSettings.gamesPerPair = Math.round(num(m.gamesPerPair, 1, 200, room.simSettings.gamesPerPair));
+      room.simSettings.gamesPerPair = Math.round(num(m.gamesPerPair, 2, 400, room.simSettings.gamesPerPair));
       room.simSettings.luck = num(m.luck, 0, 1, room.simSettings.luck);
       return;
     }
     case 'simulate': {
       must(admin, 'Only the auctioneer can do that');
       must(room.teams.length >= 2, 'You need at least 2 teams');
-      if (m.gamesPerPair != null) room.simSettings.gamesPerPair = Math.round(num(m.gamesPerPair, 1, 200, 100));
+      if (m.gamesPerPair != null) room.simSettings.gamesPerPair = Math.round(num(m.gamesPerPair, 2, 400, 100));
       if (m.luck != null) room.simSettings.luck = num(m.luck, 0, 1, 0.5);
+      const fmtName = fmtOf(room);
+      if (fmtName === 'five' && !m.force) {
+        const open = room.teams.filter(t => squadOf(room, t.id).length >= room.settings.minSquad && !(t.lineup && t.lineup.locked));
+        if (open.length) throw new ActErr(`${open.map(t => t.name).join(', ')} ${open.length === 1 ? 'has' : 'have'} not locked a side yet. Run anyway with the suggested side for them`, true);
+      }
       const sold = latestSales(room).filter(s => s.teamId);
       const teams = room.teams.map(t => ({
         id: t.id, name: t.name,
         squad: sold.filter(s => s.teamId === t.id).map(s => P(s.playerId)).filter(Boolean),
+        lineup: t.lineup || null,
       }));
       const t0 = Date.now();
-      room.sim = simulate(teams, room.simSettings);
+      room.sim = simulate(teams, { ...room.simSettings, format: fmtName, minSquad: fmtName === 'five' ? room.settings.minSquad : 1 });
+      room.sim.awards = awards(room, room.sim);
       room.sim.ms = Date.now() - t0;
       return;
     }

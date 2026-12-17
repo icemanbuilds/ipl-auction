@@ -1,0 +1,428 @@
+[
+ {
+  "id": "f1",
+  "name": "Shubman Gill",
+  "lastTeam": "GT",
+  "role": "BAT",
+  "overseas": false,
+  "wk": false,
+  "bt": null,
+  "bat": 93,
+  "bowl": 6,
+  "stats2026": {
+   "runs": 732
+  }
+ },
+ {
+  "id": "f2",
+  "name": "Yuzvendra Chahal",
+  "lastTeam": "PBKS",
+  "role": "BOWL",
+  "overseas": false,
+  "wk": false,
+  "bt": "spin",
+  "bat": 4,
+  "bowl": 78,
+  "stats2026": {
+   "wkts": 12
+  }
+ },
+ {
+  "id": "f3",
+  "name": "Virat Kohli",
+  "lastTeam": "RCB",
+  "role": "BAT",
+  "overseas": false,
+  "wk": false,
+  "bt": null,
+  "bat": 94,
+  "bowl": 14,
+  "stats2026": {
+   "runs": 675
+  }
+ },
+ {
+  "id": "f4",
+  "name": "Heinrich Klaasen",
+  "lastTeam": "SRH",
+  "role": "WK",
+  "overseas": true,
+  "wk": true,
+  "bt": null,
+  "bat": 87,
+  "bowl": 1,
+  "stats2026": {
+   "runs": 624
+  }
+ },
+ {
+  "id": "f5",
+  "name": "Suryakumar Yadav",
+  "lastTeam": "MI",
+  "role": "BAT",
+  "overseas": false,
+  "wk": false,
+  "bt": null,
+  "bat": 82,
+  "bowl": 14,
+  "stats2026": {
+   "runs": 269
+  }
+ },
+ {
+  "id": "f6",
+  "name": "Abhishek Sharma",
+  "lastTeam": "SRH",
+  "role": "AR",
+  "overseas": false,
+  "wk": false,
+  "bt": "spin",
+  "bat": 91,
+  "bowl": 48,
+  "stats2026": {
+   "runs": 563,
+   "wkts": 0
+  }
+ },
+ {
+  "id": "f7",
+  "name": "Rahul Tewatia",
+  "lastTeam": "GT",
+  "role": "AR",
+  "overseas": false,
+  "wk": false,
+  "bt": "spin",
+  "bat": 70,
+  "bowl": 35,
+  "stats2026": {
+   "runs": 190
+  }
+ },
+ {
+  "id": "f8",
+  "name": "Rashid Khan",
+  "lastTeam": "GT",
+  "role": "BOWL",
+  "overseas": true,
+  "wk": false,
+  "bt": "spin",
+  "bat": 46,
+  "bowl": 82,
+  "stats2026": {
+   "runs": 50,
+   "wkts": 21
+  }
+ },
+ {
+  "id": "f9",
+  "name": "Sunil Narine",
+  "lastTeam": "KKR",
+  "role": "AR",
+  "overseas": true,
+  "wk": false,
+  "bt": "spin",
+  "bat": 62,
+  "bowl": 81,
+  "stats2026": {
+   "runs": 40
+  }
+ },
+ {
+  "id": "f10",
+  "name": "Nitish Kumar Reddy",
+  "lastTeam": "SRH",
+  "role": "AR",
+  "overseas": false,
+  "wk": false,
+  "bt": "pace",
+  "bat": 65,
+  "bowl": 55,
+  "stats2026": {
+   "runs": 302,
+   "wkts": 8
+  }
+ },
+ {
+  "id": "f11",
+  "name": "Harshit Rana",
+  "lastTeam": "KKR",
+  "role": "BOWL",
+  "overseas": false,
+  "wk": false,
+  "bt": "pace",
+  "bat": 30,
+  "bowl": 76
+ },
+ {
+  "id": "f12",
+  "name": "Tilak Varma",
+  "lastTeam": "MI",
+  "role": "BAT",
+  "overseas": false,
+  "wk": false,
+  "bt": "spin",
+  "bat": 79,
+  "bowl": 36,
+  "stats2026": {
+   "runs": 359
+  }
+ },
+ {
+  "id": "f13",
+  "name": "Washington Sundar",
+  "lastTeam": "GT",
+  "role": "AR",
+  "overseas": false,
+  "wk": false,
+  "bt": "spin",
+  "bat": 65,
+  "bowl": 78,
+  "stats2026": {
+   "runs": 377,
+   "wkts": 1
+  }
+ },
+ {
+  "id": "f14",
+  "name": "Riyan Parag",
+  "lastTeam": "RR",
+  "role": "AR",
+  "overseas": false,
+  "wk": false,
+  "bt": "spin",
+  "bat": 74,
+  "bowl": 40,
+  "stats2026": {
+   "runs": 309,
+   "wkts": 2
+  }
+ },
+ {
+  "id": "f15",
+  "name": "Shashank Singh",
+  "lastTeam": "PBKS",
+  "role": "BAT",
+  "overseas": false,
+  "wk": false,
+  "bt": null,
+  "bat": 72,
+  "bowl": 15,
+  "stats2026": {
+   "runs": 132
+  }
+ },
+ {
+  "id": "f16",
+  "name": "Sai Sudharsan",
+  "lastTeam": "GT",
+  "role": "BAT",
+  "overseas": false,
+  "wk": false,
+  "bt": null,
+  "bat": 88,
+  "bowl": 3,
+  "stats2026": {
+   "runs": 722
+  }
+ },
+ {
+  "id": "f17",
+  "name": "Ravindra Jadeja",
+  "lastTeam": "RR",
+  "role": "AR",
+  "overseas": false,
+  "wk": false,
+  "bt": "spin",
+  "bat": 62,
+  "bowl": 76,
+  "stats2026": {
+   "runs": 266,
+   "wkts": 10
+  }
+ },
+ {
+  "id": "f18",
+  "name": "Rishabh Pant",
+  "lastTeam": "LSG",
+  "role": "WK",
+  "overseas": false,
+  "wk": true,
+  "bt": null,
+  "bat": 73,
+  "bowl": 4,
+  "stats2026": {
+   "runs": 313
+  }
+ },
+ {
+  "id": "f19",
+  "name": "Arshdeep Singh",
+  "lastTeam": "PBKS",
+  "role": "BOWL",
+  "overseas": false,
+  "wk": false,
+  "bt": "pace",
+  "bat": 12,
+  "bowl": 84,
+  "stats2026": {
+   "wkts": 14
+  }
+ },
+ {
+  "id": "f20",
+  "name": "Jos Buttler",
+  "lastTeam": "GT",
+  "role": "WK",
+  "overseas": true,
+  "wk": true,
+  "bt": null,
+  "bat": 91,
+  "bowl": 8,
+  "stats2026": {
+   "runs": 526
+  }
+ },
+ {
+  "id": "f21",
+  "name": "Mohammed Siraj",
+  "lastTeam": "GT",
+  "role": "BOWL",
+  "overseas": false,
+  "wk": false,
+  "bt": "pace",
+  "bat": 8,
+  "bowl": 80,
+  "stats2026": {
+   "wkts": 19
+  }
+ },
+ {
+  "id": "f22",
+  "name": "Jasprit Bumrah",
+  "lastTeam": "MI",
+  "role": "BOWL",
+  "overseas": false,
+  "wk": false,
+  "bt": "pace",
+  "bat": 17,
+  "bowl": 90,
+  "stats2026": {
+   "wkts": 4
+  }
+ },
+ {
+  "id": "f23",
+  "name": "Hardik Pandya",
+  "lastTeam": "MI",
+  "role": "AR",
+  "overseas": false,
+  "wk": false,
+  "bt": "pace",
+  "bat": 81,
+  "bowl": 77,
+  "stats2026": {
+   "runs": 206,
+   "wkts": 4
+  }
+ },
+ {
+  "id": "f24",
+  "name": "Travis Head",
+  "lastTeam": "SRH",
+  "role": "BAT",
+  "overseas": true,
+  "wk": false,
+  "bt": "spin",
+  "bat": 80,
+  "bowl": 18,
+  "stats2026": {
+   "runs": 410
+  }
+ },
+ {
+  "id": "f25",
+  "name": "Rinku Singh",
+  "lastTeam": "KKR",
+  "role": "BAT",
+  "overseas": false,
+  "wk": false,
+  "bt": null,
+  "bat": 76,
+  "bowl": 5,
+  "stats2026": {
+   "runs": 299
+  }
+ },
+ {
+  "id": "f26",
+  "name": "Varun Chakravarthy",
+  "lastTeam": "KKR",
+  "role": "BOWL",
+  "overseas": false,
+  "wk": false,
+  "bt": "spin",
+  "bat": 5,
+  "bowl": 88,
+  "stats2026": {
+   "wkts": 11
+  }
+ },
+ {
+  "id": "f27",
+  "name": "Shivam Dube",
+  "lastTeam": "CSK",
+  "role": "AR",
+  "overseas": false,
+  "wk": false,
+  "bt": "pace",
+  "bat": 75,
+  "bowl": 30,
+  "stats2026": {
+   "runs": 270,
+   "wkts": 1
+  }
+ },
+ {
+  "id": "f28",
+  "name": "Axar Patel",
+  "lastTeam": "DC",
+  "role": "AR",
+  "overseas": false,
+  "wk": false,
+  "bt": "spin",
+  "bat": 66,
+  "bowl": 78,
+  "stats2026": {
+   "runs": 173,
+   "wkts": 11
+  }
+ },
+ {
+  "id": "f29",
+  "name": "Prabhsimran Singh",
+  "lastTeam": "PBKS",
+  "role": "WK",
+  "overseas": false,
+  "wk": true,
+  "bt": null,
+  "bat": 78,
+  "bowl": 3,
+  "stats2026": {
+   "runs": 510
+  }
+ },
+ {
+  "id": "f30",
+  "name": "Kuldeep Yadav",
+  "lastTeam": "DC",
+  "role": "BOWL",
+  "overseas": false,
+  "wk": false,
+  "bt": "spin",
+  "bat": 14,
+  "bowl": 88,
+  "stats2026": {
+   "wkts": 10
+  }
+ }
+]

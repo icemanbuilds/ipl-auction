@@ -195,7 +195,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
               remainingTimeRef.current = (progress / 100) * duration;
             }}
             className={cn(
-              'pointer-events-auto relative overflow-hidden rounded-xl border border-border bg-surface text-text-primary shadow-[0_12px_32px_rgba(40,30,10,0.12)] p-3.5 sm:p-4 w-[calc(100vw-2rem)] max-w-md select-none',
+              'pointer-events-auto relative overflow-hidden rounded-xl border border-border bg-surface text-text-primary shadow-[0_12px_32px_rgba(20,24,40,0.12)] p-3.5 sm:p-4 w-[calc(100vw-2rem)] max-w-md select-none',
               className
             )}
             role="status"

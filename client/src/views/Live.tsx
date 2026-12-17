@@ -1,21 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
+import { PlayerCard } from '@/components/PlayerCard';
 import { Minus, Plus, Shuffle } from 'lucide-react';
 import { PressButton } from '@/components/ui/PressButton';
 import { Combobox } from '@/components/ui/combobox';
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { Badge, Card, Chip, Dot, H3, Kicker, LinkBtn, Notice, Row, TeamTag } from '@/components/kit';
 import { useR } from '@/lib/room';
-import { ROLE, fmt, latestSales, r2, statusOf, teamInfo } from '@/lib/derive';
+import { ROLE, fmt, hidden, isFive, latestSales, maxBid, r2, statusOf, teamInfo } from '@/lib/derive';
 import type { Player, Sale } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-export function RoleBadges({ p }: { p: Player }) {
-  return <span className="inline-flex flex-wrap gap-1.5">
-    <Badge>{ROLE[p.role] || p.role}</Badge>
-    {p.overseas && <Badge tone="os">Overseas</Badge>}
-    {p.wk && p.role !== 'WK' && <Badge>Keeps wicket</Badge>}
-  </span>;
-}
+export { PlayerBadges as RoleBadges } from '@/components/PlayerCard';
 
 export function SaleRow({ s }: { s: Sale }) {
   const { st } = useR();
@@ -50,7 +45,8 @@ function Purses() {
               <div className="pl-1.5 font-head text-xl num">
                 {i.left >= 1 || i.left <= 0 ? <><span>₹</span><AnimatedNumber value={i.left} decimals={i.left % 1 ? 2 : 0} useGrouping={false} className="font-head" /><span className="text-base"> Cr</span></> : fmt(i.left)}
               </div>
-              <div className="pl-1.5 text-xs text-text-muted num">{i.count}/{st.settings.maxSquad} players, {i.os}/{st.settings.maxOverseas} overseas</div>
+              <div className="pl-1.5 text-xs text-text-muted num">{i.count}/{st.settings.maxSquad} players{isFive(st) ? '' : `, ${i.os}/${st.settings.maxOverseas} overseas`}</div>
+              {(() => { const m = maxBid(st, i); return <div className={cn('pl-1.5 text-xs num', m.value == null ? 'text-bad' : 'text-text-secondary')}>{m.value == null ? m.label : 'Max bid ' + m.label}</div>; })()}
               <div className="mt-2 ml-1.5 h-1 rounded-full bg-border"><div className="h-1 rounded-full" style={{ width: pct + '%', background: t.color }} /></div>
             </div>
           );
@@ -80,6 +76,8 @@ function AuctioneerPanel({ teamId, setTeamId, price, setPrice }: { teamId: strin
     bring(pool[Math.floor(Math.random() * pool.length)].value);
   };
   const bump = (v: number) => { const x = Math.max(0, r2((parseFloat(price) || 0) + v)); setPrice(x ? String(x) : ''); };
+  const five = isFive(st);
+  const step = st.settings.bidStep || 0.25, base = st.settings.minBid || 0.2;
 
   return (
     <Card className="grid gap-4">
@@ -96,7 +94,7 @@ function AuctioneerPanel({ teamId, setTeamId, price, setPrice }: { teamId: strin
       {cur && status !== 'sold' && (
         <>
           <div>
-            <p className="mb-1.5 text-sm text-text-secondary">Sold to</p>
+            <p className="mb-1.5 text-sm text-text-secondary">Leading team</p>
             {st.teams.length ? (
               <div className="grid grid-cols-2 gap-2">
                 {st.teams.map(t => {
@@ -107,7 +105,7 @@ function AuctioneerPanel({ teamId, setTeamId, price, setPrice }: { teamId: strin
                       className={cn('focus-ring min-h-14 rounded-xl border px-3 py-2 text-left transition-colors', on ? 'border-text-primary bg-surface-raised' : 'border-border bg-surface hover:border-border-hover')}
                       style={on ? { boxShadow: `inset 4px 0 0 ${t.color}` } : undefined}>
                       <span className="flex items-center gap-2"><Dot color={t.color} /><span className="truncate text-[15px]">{t.name}</span></span>
-                      <span className="block truncate text-xs text-text-muted num">{fmt(i.left)} left, {i.count} players</span>
+                      <span className="block truncate text-xs text-text-muted num">{(() => { const m = maxBid(st, i); return m.value == null ? m.label : fmt(i.left) + ' left'; })()}, {i.count} players</span>
                     </button>
                   );
                 })}
@@ -115,15 +113,18 @@ function AuctioneerPanel({ teamId, setTeamId, price, setPrice }: { teamId: strin
             ) : <Muted2>No teams have joined yet.</Muted2>}
           </div>
           <div>
-            <p className="mb-1.5 text-sm text-text-secondary">Price in crore. 0.5 means 50 lakh.</p>
+            <p className="mb-1.5 text-sm text-text-secondary">{five ? `Bid in crore. Bids start at ${fmt(base)} and go up ${fmt(step)} at a time.` : 'Price in crore. 0.5 means 50 lakh.'}</p>
             <div className="flex items-stretch gap-2">
-              <PressButton variant="secondary" size="icon" className="h-14 w-14" onClick={() => bump(-0.25)} aria-label="Lower by 25 lakh"><Minus className="size-5" /></PressButton>
+              <PressButton variant="secondary" size="icon" className="h-14 w-14" onClick={() => bump(-step)} aria-label={'Lower by ' + fmt(step)}><Minus className="size-5" /></PressButton>
               <input type="number" inputMode="decimal" step="0.05" min="0" value={price} onChange={e => setPrice(e.target.value)} placeholder="0.00" aria-label="Price in crore"
                 className="h-14 min-w-0 flex-1 rounded-xl border border-border bg-surface text-center font-head text-2xl outline-none num focus:border-accent" />
-              <PressButton variant="secondary" size="icon" className="h-14 w-14" onClick={() => bump(0.25)} aria-label="Raise by 25 lakh"><Plus className="size-5" /></PressButton>
+              <PressButton variant="secondary" size="icon" className="h-14 w-14" onClick={() => setPrice(String(r2(Math.max(base, (parseFloat(price) || 0) + step))))} aria-label={'Raise by ' + fmt(step)}><Plus className="size-5" /></PressButton>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
-              {[0.2, 0.5, 1, 2, 5].map(v => <Chip key={v} onClick={() => bump(v)}>+{v >= 1 ? v + ' Cr' : v * 100 + ' L'}</Chip>)}
+              {five ? <>
+                <Chip onClick={() => setPrice(String(base))}>Start at {fmt(base)}</Chip>
+                {[1, 2, 5].map(v => <Chip key={v} onClick={() => bump(v)}>+{v} Cr</Chip>)}
+              </> : [0.2, 0.5, 1, 2, 5].map(v => <Chip key={v} onClick={() => bump(v)}>+{v >= 1 ? v + ' Cr' : v * 100 + ' L'}</Chip>)}
               <Chip onClick={() => setPrice('')}>Clear</Chip>
             </div>
           </div>
@@ -142,7 +143,15 @@ export default function Live() {
   const cur = st.current ? st.players.find(p => p.id === st.current!.playerId) : undefined;
   const [teamId, setTeamId] = useState<string | null>(null);
   const [price, setPrice] = useState('');
-  useEffect(() => { setTeamId(null); setPrice(''); }, [st.current?.playerId]);
+  useEffect(() => { const b = st.current?.bid; setTeamId(b?.teamId ?? null); setPrice(b && b.price ? String(b.price) : ''); }, [st.current?.playerId]);
+  // The auctioneer's bid shows on everyone's card.
+  useEffect(() => {
+    if (!isAdmin || !st.current) return;
+    const b = st.current.bid; const p = parseFloat(price) || 0;
+    if ((b?.teamId ?? null) === teamId && (b?.price || 0) === p) return;
+    const h = setTimeout(() => { req({ t: 'act', type: 'bid', teamId, price: p }).catch(() => {}); }, 250);
+    return () => clearTimeout(h);
+  }, [teamId, price, isAdmin, st.current?.playerId]);
   const status = cur ? statusOf(st, cur.id, latest) : null;
   const recent = st.sales.slice(-8).reverse();
   const me = st.teams.find(t => t.id === who.teamId);
@@ -176,21 +185,21 @@ export default function Live() {
   return (
     <div className="grid gap-4 md:grid-cols-[1.15fr_1fr] md:items-start">
       <div className="grid gap-4">
-        <Card className="relative overflow-hidden">
-          <Kicker>On the block</Kicker>
-          {cur ? (
-            <>
-              <p className="mt-1 font-head text-[clamp(1.9rem,7vw,2.6rem)] leading-tight">{cur.name}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5"><RoleBadges p={cur} />{status?.status === 'rotation' && <Badge tone="warn">Rotation round</Badge>}</div>
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                <Stat label="Batting" v={cur.bat} /><Stat label="Bowling" v={cur.bowl} /><Stat label="IPL 2026" text={cur.lastTeam || 'New'} />
-              </div>
-              {status?.status === 'sold' && status.sale && <div className="mt-3"><TeamTag team={st.teams.find(t => t.id === status.sale!.teamId)} price={status.sale.price} /></div>}
-            </>
-          ) : <p className="mt-2 text-text-secondary">Waiting for {st.auctioneer} to bring up the next player.</p>}
-        </Card>
+        {cur ? (() => {
+          const b = isAdmin ? { teamId, price: parseFloat(price) || 0 } : st.current?.bid;
+          const sale = status?.status === 'sold' ? status.sale : undefined;
+          return <PlayerCard p={cur} base={st.settings.minBid} showRatings={!hidden(st)} round2={status?.status === 'rotation'}
+            bid={b ? { team: st.teams.find(t => t.id === b.teamId), price: b.price } : null}
+            sold={sale ? { team: st.teams.find(t => t.id === sale.teamId), price: sale.price } : null} unsold={status?.status === 'unsold'} />;
+        })() : (
+          <Card className="relative overflow-hidden">
+            <div className="rainbow absolute inset-x-0 top-0 h-1" />
+            <Kicker>On the block</Kicker>
+            <p className="mt-2 text-text-secondary">Waiting for {st.auctioneer} to bring up the next player.</p>
+          </Card>
+        )}
         {!isAdmin && me && (() => { const i = teamInfo(st, me, latest); return (
-          <Card className="flex items-center gap-3"><Dot color={me.color} className="size-4" /><div className="flex-1"><div className="text-sm text-text-secondary">Your purse</div><div className="font-head text-2xl num">{fmt(i.left)}</div></div><div className="text-right text-sm text-text-muted num">{i.count}/{st.settings.maxSquad} players<br />{i.os}/{st.settings.maxOverseas} overseas</div></Card>
+          <Card className="flex items-center gap-3" style={{ boxShadow: `inset 4px 0 0 ${me.color}` }}><Dot color={me.color} className="size-4" /><div className="flex-1"><div className="text-sm text-text-secondary">Your purse</div><div className="font-head text-2xl num">{fmt(i.left)}</div></div><div className="text-right text-sm text-text-muted num">{i.count}/{st.settings.maxSquad} players<br />{(() => { const m = maxBid(st, i); return m.value == null ? m.label : 'Max bid ' + m.label; })()}</div></Card>
         ); })()}
         {isAdmin && <AuctioneerPanel teamId={teamId} setTeamId={setTeamId} price={price} setPrice={setPrice} />}
       </div>
@@ -203,7 +212,7 @@ export default function Live() {
       </div>
       {showBar && (
         <div className="fixed inset-x-0 z-30 px-3" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 5.25rem)' }}>
-          <div className="mx-auto grid max-w-md grid-cols-[1fr_auto] gap-2 rounded-2xl border border-border bg-surface/95 p-2 shadow-[0_10px_30px_rgba(40,30,10,0.16)] backdrop-blur-md">
+          <div className="mx-auto grid max-w-md grid-cols-[1fr_auto] gap-2 rounded-2xl border border-border bg-surface/95 p-2 shadow-[0_10px_30px_rgba(20,24,40,0.16)] backdrop-blur-md">
             <PressButton variant="good" size="lg" onClick={sell} className="min-w-0 overflow-hidden"
               aria-label={selTeam ? `Sold to ${selTeam.name}${parseFloat(price) > 0 ? ' for ' + fmt(parseFloat(price)) : ''}` : 'Sold'}>
               <span className="flex min-w-0 flex-col items-center leading-tight">
@@ -217,7 +226,4 @@ export default function Live() {
       )}
     </div>
   );
-}
-function Stat({ label, v, text }: { label: string; v?: number; text?: string }) {
-  return <div className="rounded-xl bg-surface-hover px-2 py-2.5"><div className="truncate font-head text-xl num">{text ?? v}</div><div className="text-xs text-text-muted">{label}</div></div>;
 }

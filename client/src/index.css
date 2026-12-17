@@ -1,21 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #F4EFE6;
-  --surface: #FFFDF8;
-  --surface-raised: #EDE6D8;
-  --surface-hover: #F8F3EA;
-  --border: #DDD3C1;
-  --border-hover: #BFB29A;
-  --text-primary: #1C1A16;
-  --text-secondary: #575044;
-  --text-muted: #7C7364;
-  --text-subtle: #918774;
-  --accent: #1E3A5F;
-  --accent-ink: #FFFDF8;
-  --good: #2D6A3E;
-  --warn: #9A6210;
-  --bad: #A2392A;
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-raised: #EEF1F8;
+  --surface-hover: #F6F7FB;
+  --border: #E3E6EF;
+  --border-hover: #C5CBDA;
+  --text-primary: #14151A;
+  --text-secondary: #4A4F5C;
+  --text-muted: #686E7E;
+  --text-subtle: #8A90A0;
+  --accent: #4338CA;
+  --accent-ink: #FFFFFF;
+  --good: #15803D;
+  --warn: #B45309;
+  --bad: #DC2626;
+  --bat: #2563EB;
+  --bowl: #059669;
+  --ar: #7C3AED;
+  --wk: #D97706;
   --head: "Sentient", Georgia, "Times New Roman", serif;
   --body: "Hedvig Letters Serif", Georgia, "Times New Roman", serif;
 }
@@ -36,6 +40,10 @@
   --color-good: var(--good);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
+  --color-bat: var(--bat);
+  --color-bowl: var(--bowl);
+  --color-ar: var(--ar);
+  --color-wk: var(--wk);
   --font-sans: var(--body);
   --font-serif: var(--body);
   --font-head: var(--head);
@@ -72,3 +80,8 @@
 
 /* Grid items may shrink below their content, so long names never push the page wider than the phone. */
 :where(.grid) > * { min-width: 0; }
+
+/* A thin band of colour across the top of the page. */
+.rainbow { background: linear-gradient(90deg, #2563EB, #7C3AED 30%, #DB2777 55%, #F59E0B 78%, #059669); }
+@keyframes bid-pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.bid-pop { animation: bid-pop 360ms cubic-bezier(0.22, 1, 0.36, 1); }

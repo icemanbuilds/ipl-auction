@@ -23,7 +23,7 @@ export default function Log() {
           const p = P(s.playerId); const t = s.teamId ? st.teams.find(x => x.id === s.teamId) : undefined;
           return <Row key={s.id} className={isAdmin ? 'cursor-pointer' : ''} onClick={isAdmin ? () => open(s) : undefined} role={isAdmin ? 'button' : undefined} tabIndex={isAdmin ? 0 : undefined}>
             <div className="min-w-0 flex-1"><div className="truncate">{p ? p.name : 'Removed player'}</div>
-              <div className="text-[13px] text-text-muted">{new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{s.round === 'rotation' ? ', rotation round' : ''}{s.editedAt ? ', edited' : ''}</div></div>
+              <div className="text-[13px] text-text-muted">{new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{s.round === 'rotation' ? (st.settings.format === 'five' ? ', round 2' : ', rotation round') : ''}{s.editedAt ? ', edited' : ''}</div></div>
             {s.teamId ? <TeamTag team={t} price={s.price} /> : <Badge tone="bad">Unsold</Badge>}
           </Row>;
         }) : <p className="py-3 text-sm text-text-muted">Nothing yet.</p>}
